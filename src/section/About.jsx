@@ -23,8 +23,8 @@ const About = () => {
             }`}
           >
             <div className="relative">
-              <div className="w-72 h-72 sm:w-80 sm:h-80 rounded-3xl overflow-hidden shadow-2xl">
-                <img src={francisco} alt="Francisco" className="w-full h-full object-cover" />
+              <div className="w-72 max-w-full sm:w-96 aspect-[899/671] rounded-3xl overflow-hidden bg-[#fafafa] shadow-2xl">
+                <img src={francisco} alt="Francisco Technologies logo" className="block w-full h-full object-contain" />
               </div>
               {/* Decorative border offset */}
               <div className="absolute -bottom-4 -right-4 w-full h-full border-2 border-primary/30 rounded-3xl -z-10" />

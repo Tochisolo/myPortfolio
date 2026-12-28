@@ -1,123 +1,51 @@
-// ─── HASHNODE CONFIG ──────────────────────────────────────────────────────────
-const HASHNODE_ENDPOINT = "https://gql.hashnode.com";
-const PUBLICATION_ID    = "69f8212776c1469ba429844f";
+const FEED_PATH = "/api/hashnode-rss";
+const BLOG_URL = "https://franciscoshub.hashnode.dev";
 
-/**
- * Fetches all posts from your Hashnode blog
- * @param {number} first - number of posts to fetch (default 12)
- */
-export const fetchPosts = async (first = 12) => {
-  const query = `
-    query GetPosts($id: ObjectId!, $first: Int!) {
-      publication(id: $id) {
-        posts(first: $first) {
-          edges {
-            node {
-              id
-              title
-              brief
-              slug
-              publishedAt
-              readTimeInMinutes
-              coverImage {
-                url
-              }
-              tags {
-                name
-              }
-            }
-          }
-        }
-      }
-    }
-  `;
-
-  const response = await fetch(HASHNODE_ENDPOINT, {
-    method:  "POST",
-    headers: { "Content-Type": "application/json" },
-    body:    JSON.stringify({
-      query,
-      variables: { id: PUBLICATION_ID, first },
-    }),
-  });
-
-  const data = await response.json();
-
-  if (data.errors) {
-    throw new Error(data.errors[0].message);
+async function loadFeed() {
+  const response = await fetch(FEED_PATH, { headers: { Accept: "application/rss+xml, application/xml, text/xml" } });
+  if (!response.ok) throw new Error(`Blog feed returned HTTP ${response.status}`);
+  const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+  if (xml.querySelector("parsererror") || !xml.querySelector("rss channel")) {
+    throw new Error("Invalid blog feed");
   }
+  return Array.from(xml.querySelectorAll("rss channel item"), (item) => {
+    const value = (name) => item.getElementsByTagName(name)[0]?.textContent || "";
+    const url = new URL(value("link"));
+    const slug = url.pathname.split("/").filter(Boolean).pop();
+    const content = value("content:encoded") || value("description");
+    return {
+      id: value("guid") || url.href,
+      title: value("title"),
+      brief: value("description").replace(/<[^>]*>/g, "").trim(),
+      slug,
+      publishedAt: value("pubDate"),
+      readTimeInMinutes: Math.max(1, Math.ceil((new DOMParser().parseFromString(content, "text/html").body.textContent.match(/\S+/g) || []).length / 200)),
+      coverImage: { url: item.getElementsByTagName("enclosure")[0]?.getAttribute("url") || "" },
+      author: { name: value("dc:creator") },
+      tags: [],
+      content: { html: sanitizeArticle(content) },
+    };
+  });
+}
 
-  return data.data.publication.posts.edges.map((edge) => edge.node);
-};
-
-/**
- * Fetches a single post by slug
- * @param {string} slug - the post slug from the URL
- */
-export const fetchPostBySlug = async (slug) => {
-  const query = `
-    query GetPost($host: String!, $slug: String!) {
-      publication(host: $host) {
-        post(slug: $slug) {
-          id
-          title
-          brief
-          slug
-          publishedAt
-          readTimeInMinutes
-          coverImage {
-            url
-          }
-          tags {
-            name
-          }
-          author {
-            name
-            profilePicture
-          }
-          content {
-            html
-          }
-        }
-      }
+// Keep the formatting used in articles while removing executable markup.
+function sanitizeArticle(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const allowed = new Set(["P", "BR", "H1", "H2", "H3", "H4", "H5", "H6", "STRONG", "B", "EM", "I", "S", "DEL", "BLOCKQUOTE", "PRE", "CODE", "UL", "OL", "LI", "A", "IMG", "HR", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD", "FIGURE", "FIGCAPTION", "SPAN", "DIV", "SUP", "SUB"]);
+  for (const el of Array.from(doc.body.querySelectorAll("*"))) {
+    if (!allowed.has(el.tagName)) { el.remove(); continue; }
+    for (const attr of Array.from(el.attributes)) {
+      const permitted = (el.tagName === "A" && attr.name === "href") ||
+        (el.tagName === "IMG" && ["src", "alt"].includes(attr.name)) ||
+        (el.tagName === "CODE" && attr.name === "class");
+      if (!permitted || (["href", "src"].includes(attr.name) && !/^https?:\/\//i.test(attr.value))) el.removeAttribute(attr.name);
     }
-  `;
-
-  const response = await fetch(HASHNODE_ENDPOINT, {
-    method:  "POST",
-    headers: { "Content-Type": "application/json" },
-    body:    JSON.stringify({
-      query,
-      variables: {
-        host: "franciscoshub.hashnode.dev",
-        slug,
-      },
-    }),
-  });
-
-  const data = await response.json();
-
-  if (data.errors) {
-    throw new Error(data.errors[0].message);
+    if (el.tagName === "A") el.setAttribute("rel", "noopener noreferrer");
   }
+  return doc.body.innerHTML;
+}
 
-  return data.data.publication.post;
-};
-
-/**
- * Formats a raw Hashnode date string into a readable format
- * e.g. "2025-04-20T10:00:00.000Z" → "April 20, 2025"
- */
-export const formatDate = (dateString) => {
-  return new Date(dateString).toLocaleDateString("en-US", {
-    year:  "numeric",
-    month: "long",
-    day:   "numeric",
-  });
-};
-
-/**
- * Builds the full URL to a post on your Hashnode blog
- */
-export const getPostUrl = (slug) =>
-  `https://franciscoshub.hashnode.dev/${slug}`;
+export const fetchPosts = async (first = 12) => (await loadFeed()).slice(0, first);
+export const fetchPostBySlug = async (slug) => (await loadFeed()).find((post) => post.slug === slug) || null;
+export const formatDate = (dateString) => new Date(dateString).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+export const getPostUrl = (slug) => `${BLOG_URL}/${encodeURIComponent(slug)}`;
