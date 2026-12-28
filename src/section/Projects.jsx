@@ -29,6 +29,7 @@ const Projects = () => {
             <button
               key={cat}
               onClick={() => setActive(cat)}
+              aria-pressed={active === cat}
               className={`px-5 py-2 rounded-full text-sm font-semibold border transition-all duration-200 ${
                 active === cat
                   ? "bg-primary text-white border-primary shadow-lg shadow-primary/20"

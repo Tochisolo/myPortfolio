@@ -1,3 +1,6 @@
+import weddingLanding from "../assets/wedding-landing.png";
+import slipHome from "../assets/slip-home.png";
+import portfolioLanding from "../assets/portfolio-landing.png";
 import {
   FaCode,
   FaMobileAlt,
@@ -103,68 +106,39 @@ export const servicesData = [
 ];
 
 // ─── PROJECTS ─────────────────────────────────────────────────────────────────
-export const projectCategories = ["All", "Frontend", "Full-Stack", "Backend"];
+export const projectCategories = ["All", "Mobile", "Frontend", "Full-Stack"];
 
 export const projectsData = [
   {
-    id: 1,
-    title: "E-Commerce Platform",
+    id: "wedding",
+    title: "Ugochi & Uchenna — Wedding RSVP",
     category: "Full-Stack",
-    description: "Full MERN stack shop with Stripe payments and admin dashboard.",
-    image: "https://images.unsplash.com/photo-1557821552-17105176677c?w=600&q=80",
-    tech: ["React", "Node.js", "MongoDB", "Stripe"],
-    liveUrl: "#",
-    githubUrl: "#",
-  },
-  // {
-  //   id: 2,
-  //   title: "SaaS Dashboard",
-  //   category: "Frontend",
-  //   description: "Analytics dashboard with real-time charts and team collaboration.",
-  //   image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80",
-  //   tech: ["React", "TypeScript", "Recharts", "Tailwind"],
-  //   liveUrl: "#",
-  //   githubUrl: "#",
-  // },
-  {
-    id: 3,
-    title: "REST API Gateway",
-    category: "Backend",
-    description: "High-performance API gateway with rate limiting and caching.",
-    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80",
-    tech: ["Node.js", "Express", "Redis", "Docker"],
-    liveUrl: "#",
-    githubUrl: "#",
+    description: "A wedding invitation and RSVP platform with digital guest passes, QR check-in and a private manager dashboard for tracking responses.",
+    preview: "wedding",
+    image: weddingLanding,
+    tech: ["React", "Vite", "Tailwind CSS", "Express", "MongoDB"],
+    githubUrl: "https://github.com/Tochisolo/ugochi-weds-uchenna",
   },
   {
-    id: 4,
-    title: "Portfolio CMS",
-    category: "Full-Stack",
-    description: "Headless CMS for creatives with drag-and-drop page builder.",
-    image: "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=600&q=80",
-    tech: ["Next.js", "MongoDB", "Cloudinary"],
-    liveUrl: "#",
-    githubUrl: "#",
+    id: "slip",
+    title: "Slip — Vendor Receipt",
+    category: "Mobile",
+    status: "In development",
+    description: "An Android-first invoice and receipt app for chat-based vendors. Create documents, track payments and share invoices or receipts as PNG or PDF files.",
+    preview: "slip",
+    image: slipHome,
+    tech: ["React Native", "Expo", "JavaScript", "AsyncStorage"],
   },
   {
-    id: 5,
-    title: "Real-Time Chat App",
-    category: "Full-Stack",
-    description: "WebSocket-powered chat with rooms, file sharing, and notifications.",
-    image: "https://images.unsplash.com/photo-1611746872915-64382b5c76da?w=600&q=80",
-    tech: ["React", "Socket.io", "Node.js", "MongoDB"],
-    liveUrl: "#",
-    githubUrl: "#",
-  },
-  {
-    id: 6,
-    title: "Landing Page Kit",
+    id: "portfolio",
+    title: "Developer Portfolio",
     category: "Frontend",
-    description: "Conversion-optimised landing pages with A/B testing built in.",
-    image: "https://images.unsplash.com/photo-1522542550221-31fd19575a2d?w=600&q=80",
-    tech: ["React", "Tailwind", "Framer Motion"],
-    liveUrl: "#",
-    githubUrl: "#",
+    status: "In development",
+    description: "A responsive developer portfolio with project filtering, an about section, a contact form and a blog interface.",
+    preview: "portfolio",
+    image: portfolioLanding,
+    tech: ["React", "Vite", "Tailwind CSS", "React Router"],
+    githubUrl: "https://github.com/Tochisolo/myPortfolio",
   },
 ];
 
